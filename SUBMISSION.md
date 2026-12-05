@@ -2,8 +2,8 @@
 
 **Candidate Name:** Nehal Kwatra  
 **Institution & Roll Identifier:** Vellore Institute of Technology, Vellore | 23BCE0769  
-**GitHub Repository Link:** TODO: add published repository URL  
-**Target Commit Hash:** TODO: add exact 7–40 character commit SHA after publishing
+**GitHub Repository Link:** https://github.com/nehal-kwatra/voiceguard-ai  
+**Target Commit Hash:** deabcb7
 
 ## 1. Problem Definition
 
