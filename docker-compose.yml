@@ -1,0 +1,92 @@
+services:
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_started
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      VOICEGUARD_POLICY_VERSION: "2026-01"
+      VOICEGUARD_STORAGE: postgres
+      DATABASE_URL: postgresql://voiceguard:voiceguard@postgres:5432/voiceguard
+      REDIS_URL: redis://redis:6379/0
+      VOICEGUARD_QUEUE: redis
+      CORS_ORIGINS: http://localhost:3000
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  worker:
+    build: .
+    command: ["python", "-m", "src.worker"]
+    environment:
+      VOICEGUARD_POLICY_VERSION: "2026-01"
+      VOICEGUARD_STORAGE: postgres
+      VOICEGUARD_QUEUE: redis
+      VOICEGUARD_CONSUMER: worker-1
+      DATABASE_URL: postgresql://voiceguard:voiceguard@postgres:5432/voiceguard
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  demo:
+    build: .
+    command: ["python", "scripts/run_demo.py"]
+    environment:
+      VOICEGUARD_API_URL: http://api:8000
+      DATABASE_URL: postgresql://voiceguard:voiceguard@postgres:5432/voiceguard
+    depends_on:
+      api:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  postgres:
+    image: postgres:16.6-alpine@sha256:1d04b9ba1d4996401f2552b51beda8187f175c0645c091e4781134fc9c9a3eef
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: voiceguard
+      POSTGRES_PASSWORD: voiceguard
+      POSTGRES_DB: voiceguard
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U voiceguard -d voiceguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+
+  redis:
+    image: redis:7.4.1-alpine@sha256:c1e88455c85225310bbea54816e9c3f4b5295815e6dbf80c34d40afc6df28275
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+
+volumes:
+  postgres_data:
+  redis_data:

@@ -1,0 +1,1 @@
+"""Yubi VoiceGuard application package."""

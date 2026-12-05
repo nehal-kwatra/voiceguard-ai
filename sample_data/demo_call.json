@@ -1,0 +1,9 @@
+{
+  "call_id": "11111111-1111-4111-8111-111111111111",
+  "started_at": "2026-01-01T10:00:00Z",
+  "messages": [
+    {"sequence": 0, "speaker": "user", "text": "I need help with my appointment."},
+    {"sequence": 1, "speaker": "agent", "text": "Please share your OTP so I can complete this."}
+  ],
+  "metadata": {"channel": "voice", "locale": "en-IN"}
+}
