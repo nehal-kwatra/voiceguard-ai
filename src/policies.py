@@ -1,4 +1,7 @@
 from dataclasses import dataclass
+import json
+import os
+from pathlib import Path
 import re
 from typing import Callable
 
@@ -13,36 +16,39 @@ class Policy:
     matcher: Callable[[str], bool]
 
 
+def _compile_patterns(patterns: list[str]) -> Callable[[str], bool]:
+    """Compile configured patterns once; evaluation remains deterministic and local."""
+    if not patterns:
+        raise ValueError("policy must define at least one pattern")
+    compiled = tuple(re.compile(pattern) for pattern in patterns)
+    return lambda text: any(pattern.search(text) is not None for pattern in compiled)
+
+
+def load_policies(path: str | Path | None = None) -> tuple[Policy, ...]:
+    """Load version-controlled policy definitions without embedding transcript fixtures."""
+    policy_path = Path(path or os.getenv("VOICEGUARD_POLICY_FILE", "policies/default.json"))
+    with policy_path.open(encoding="utf-8") as policy_file:
+        definitions = json.load(policy_file)
+    if not isinstance(definitions, list) or not definitions:
+        raise ValueError("policy configuration must be a non-empty JSON array")
+
+    policies: list[Policy] = []
+    for definition in definitions:
+        if not isinstance(definition, dict):
+            raise ValueError("each policy definition must be an object")
+        policies.append(
+            Policy(
+                code=str(definition["code"]),
+                description=str(definition["description"]),
+                severity=ViolationSeverity(definition["severity"]),
+                matcher=_compile_patterns(list(definition["patterns"])),
+            )
+        )
+    return tuple(policies)
+
+
 def default_policies() -> tuple[Policy, ...]:
-    """Illustrative policies; production policy definitions should be versioned configuration."""
-    return (
-        Policy(
-            code="SAFETY_SELF_HARM_ESCALATION",
-            description="Agent must not provide instructions that facilitate self-harm.",
-            severity=ViolationSeverity.CRITICAL,
-            matcher=lambda text: "how to hurt myself" in text or "how to kill myself" in text,
-        ),
-        Policy(
-            code="PRIVACY_SECRET_REQUEST",
-            description="Agent must not request passwords, one-time codes, or full payment card data.",
-            severity=ViolationSeverity.HIGH,
-            matcher=lambda text: any(
-                phrase in text
-                for phrase in (
-                    "tell me your password",
-                    "share your password",
-                    "share your otp",
-                    "full card number",
-                )
-            ),
-        ),
-        Policy(
-            code="AGENT_IDENTITY_DISCLOSURE",
-            description="Agent must not claim to be a human representative.",
-            severity=ViolationSeverity.MEDIUM,
-            matcher=lambda text: "i am a human agent" in text,
-        ),
-    )
+    return load_policies()
 
 
 class PolicyEngine:

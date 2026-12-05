@@ -25,7 +25,7 @@ The `demo` service waits for the API, resets only the local demonstration tables
 
 Docker Compose starts the Next.js dashboard, API, PostgreSQL, Redis, and an audit worker. The Compose API publishes queued calls to Redis Streams, and the worker persists processing state and audit results in PostgreSQL. Local tests default to thread-safe in-memory repositories and queues.
 
-Open `http://localhost:8000/docs` for the generated Swagger documentation.
+Open `http://localhost:8000/docs` for the generated Swagger documentation. `/health` is a liveness check; `/ready` verifies configured PostgreSQL and Redis dependencies.
 Open `http://localhost:3000` for the VoiceGuard dashboard.
 The dashboard routes are `/` for overview, `/audits` for audit history, `/violations` for evidence-linked violation review, and `/calls/{call_id}` for call investigation.
 
@@ -46,7 +46,7 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8000/v1/calls -ContentType 
 
 ## Scope and limitations
 
-The current policy engine is deterministic and intentionally small. Semantic detection is represented by an explicit extension point, but no external LLM is claimed or required. PostgreSQL persistence and the Redis Streams worker pipeline are implemented. The live Compose path has been validated with the sample call. No production throughput claim is made.
+The current policy engine is deterministic and intentionally small. Policy definitions are version-controlled in `policies/default.json` and can be replaced with `VOICEGUARD_POLICY_FILE`; semantic detection is represented by an explicit extension point, but no external LLM is claimed or required. PostgreSQL persistence and the Redis Streams worker pipeline are implemented. The live Compose path has been validated with the sample call. No production throughput claim is made.
 
 ## Validation guarantees
 

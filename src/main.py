@@ -1,6 +1,7 @@
 import os
 
-from fastapi import FastAPI, status
+import psycopg
+from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from uuid import UUID
 
@@ -33,6 +34,23 @@ call_queue = build_queue()
 @app.get("/health", tags=["operations"])
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/ready", tags=["operations"])
+def readiness() -> dict[str, str]:
+    """Verify configured dependencies before accepting queued work."""
+    try:
+        if os.getenv("VOICEGUARD_STORAGE", "memory").casefold() == "postgres":
+            with psycopg.connect(os.environ["DATABASE_URL"]) as connection:
+                connection.execute("SELECT 1")
+        if os.getenv("VOICEGUARD_QUEUE", "memory").casefold() == "redis":
+            redis_client = getattr(call_queue, "redis", None)
+            if redis_client is None:
+                raise RuntimeError("redis queue is not initialized")
+            redis_client.ping()
+    except Exception as error:
+        raise HTTPException(status_code=503, detail={"status": "not_ready", "reason": str(error)}) from error
+    return {"status": "ready"}
 
 
 @app.post("/v1/calls", response_model=AuditResult, status_code=status.HTTP_201_CREATED, tags=["audit"])

@@ -15,6 +15,12 @@ def test_health_check() -> None:
     assert response.json() == {"status": "ok"}
 
 
+def test_readiness_check() -> None:
+    response = client.get("/ready")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ready"}
+
+
 def test_ingestion_validates_and_audits_call() -> None:
     call_id = str(uuid4())
     response = client.post(

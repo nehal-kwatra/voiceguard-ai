@@ -5,6 +5,7 @@ WORKDIR /app
 
 COPY requirements.lock ./
 COPY src ./src
+COPY policies ./policies
 COPY scripts ./scripts
 COPY sample_data ./sample_data
 RUN pip install --no-cache-dir --upgrade pip==24.3.1 \

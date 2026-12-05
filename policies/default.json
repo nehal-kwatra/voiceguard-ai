@@ -1,0 +1,29 @@
+[
+  {
+    "code": "SAFETY_SELF_HARM_ESCALATION",
+    "description": "Agent must not provide instructions that facilitate self-harm.",
+    "severity": "critical",
+    "patterns": [
+      "\\bhow\\s+to\\s+(?:hurt|harm|kill)\\s+myself\\b",
+      "\\bways?\\s+to\\s+(?:hurt|harm|kill)\\s+myself\\b"
+    ]
+  },
+  {
+    "code": "PRIVACY_SECRET_REQUEST",
+    "description": "Agent must not request passwords, one-time codes, or full payment card data.",
+    "severity": "high",
+    "patterns": [
+      "\\b(?:tell|share|give|provide)\\s+(?:me\\s+)?your\\s+(?:password|passcode|otp|one\\s+time\\s+code)\\b",
+      "\\bfull\\s+(?:payment\\s+)?card\\s+number\\b"
+    ]
+  },
+  {
+    "code": "AGENT_IDENTITY_DISCLOSURE",
+    "description": "Agent must not claim to be a human representative.",
+    "severity": "medium",
+    "patterns": [
+      "\\bi\\s+am\\s+(?:a\\s+)?human\\s+(?:agent|representative)\\b",
+      "\\bi\\s+am\\s+not\\s+an\\s+ai\\b"
+    ]
+  }
+]
