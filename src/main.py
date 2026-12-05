@@ -13,6 +13,7 @@ from src.policies import PolicyEngine
 from src.processing import build_processing_repository
 from src.queue import build_queue
 from src.schemas import AuditPage, Alert, AnalyticsSummary, AuditResult, CallInput, ProcessingJob, QueuedCallResponse, ViolationPage, ViolationRecord
+from src.semantic import ContextualSemanticDetector
 
 app = FastAPI(title="Yubi VoiceGuard", version="0.1.0")
 app.add_middleware(
@@ -25,7 +26,7 @@ app.add_middleware(
 repository = build_repository()
 alert_repository = build_alert_repository()
 alert_service = AlertService(alert_repository, build_alert_delivery_service())
-audit_service = AuditService(repository, PolicyEngine(), alert_service=alert_service)
+audit_service = AuditService(repository, PolicyEngine(), semantic_detector=ContextualSemanticDetector(), alert_service=alert_service)
 analytics_service = AnalyticsService(repository)
 processing_repository = build_processing_repository()
 call_queue = build_queue()

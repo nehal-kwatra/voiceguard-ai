@@ -9,7 +9,7 @@ COPY policies ./policies
 COPY scripts ./scripts
 COPY sample_data ./sample_data
 RUN pip install --no-cache-dir --upgrade pip==24.3.1 \
-    && pip install --no-cache-dir -r requirements.lock
+    && pip install --no-cache-dir --require-hashes -r requirements.lock
 
 RUN useradd --create-home --uid 10001 appuser
 USER appuser

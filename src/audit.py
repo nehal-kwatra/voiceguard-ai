@@ -136,12 +136,13 @@ class AuditService:
         # Mandatory deterministic checks run before optional semantic detection.
         violations = self.policy_engine.evaluate(call)
         semantic = run_semantic_detection(self.semantic_detector, call)
+        semantic_violations = semantic.violations
         result = AuditResult(
             call_id=call.call_id,
             status=CallStatus.COMPLETED,
             policy_version=self.policy_engine.policy_version,
-            risk_score=calculate_risk_score(violations),
-            violations=violations + semantic.violations,
+            risk_score=calculate_risk_score(violations + semantic_violations),
+            violations=violations + semantic_violations,
             processed_at=datetime.now(timezone.utc),
             semantic_status=semantic.status,
             semantic_error=semantic.error,

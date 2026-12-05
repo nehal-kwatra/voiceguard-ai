@@ -1,7 +1,7 @@
 .PHONY: install test run demo demo-run live-integration live-benchmark compose-up compose-down
 
 install:
-	.venv/Scripts/python.exe -m pip install -r requirements-dev.lock
+	.venv/Scripts/python.exe -m pip install --require-hashes -r requirements-dev.lock
 
 test:
 	.venv/Scripts/python.exe -m pytest

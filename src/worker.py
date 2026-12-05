@@ -6,6 +6,7 @@ from src.delivery import build_alert_delivery_service
 from src.policies import PolicyEngine
 from src.processing import build_processing_repository
 from src.queue import CallQueueProtocol, QueueMessage, build_queue
+from src.semantic import ContextualSemanticDetector
 
 
 class AuditWorker:
@@ -45,6 +46,7 @@ def run() -> None:
         AuditService(
             build_repository(),
             PolicyEngine(),
+            semantic_detector=ContextualSemanticDetector(),
             alert_service=AlertService(build_alert_repository(), build_alert_delivery_service()),
         ),
         build_processing_repository(),

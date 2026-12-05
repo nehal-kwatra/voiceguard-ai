@@ -8,7 +8,7 @@ For local development and tests:
 
 ```powershell
 python -m venv .venv
-.venv\\Scripts\\python.exe -m pip install -r requirements-dev.lock
+.venv\\Scripts\\python.exe -m pip install --require-hashes -r requirements-dev.lock
 .venv\\Scripts\\python.exe -m pytest
 .venv\\Scripts\\python.exe -m uvicorn src.main:app --reload
 ```
@@ -46,7 +46,7 @@ Invoke-RestMethod -Method Post -Uri http://localhost:8000/v1/calls -ContentType 
 
 ## Scope and limitations
 
-The current policy engine is deterministic and intentionally small. Policy definitions are version-controlled in `policies/default.json` and can be replaced with `VOICEGUARD_POLICY_FILE`; semantic detection is represented by an explicit extension point, but no external LLM is claimed or required. PostgreSQL persistence and the Redis Streams worker pipeline are implemented. The live Compose path has been validated with the sample call. No production throughput claim is made.
+The deterministic policy engine is configured in `policies/default.json`; contextual semantic detection is implemented locally in `policies/semantic.json` and `src/semantic.py` as a deterministic multi-turn detector. Both configurations can be replaced with environment variables. No external LLM or API key is required. PostgreSQL persistence and the Redis Streams worker pipeline are implemented. The live Compose path has been validated with the sample call. No production throughput claim is made.
 
 ## Validation guarantees
 
@@ -60,7 +60,7 @@ The current policy engine is deterministic and intentionally small. Policy defin
 - Concurrent in-memory retries, queue completion, and terminal worker failure are covered by tests.
 - High and critical violations create deduplicated alert records keyed by `(call_id, violation_code)`.
 - Alert records preserve supporting evidence and can be queried through `GET /v1/calls/{call_id}/alerts`.
-- Semantic detection is optional and explicitly reports `not_configured`, `available`, or `unavailable`.
+- Contextual semantic detection is local, deterministic, evidence-linked, and explicitly reports `available` or `unavailable`.
 - Semantic detector failures never suppress mandatory deterministic policy checks.
 - Abandoned Redis stream entries can be reclaimed after 60 seconds of consumer inactivity.
 - `GET /v1/analytics/summary` exposes observed aggregate audit metrics.
